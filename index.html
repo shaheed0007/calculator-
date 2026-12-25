@@ -81,6 +81,11 @@ button:active {
 <div class="calculator">
 
 <input id="display" value="0" readonly>
+    <div style="color:white; padding:10px;">
+    <h3>Calculation History</h3>
+    <ul id="history"></ul>
+    <button onclick="clearHistory()">Clear History</button>
+    </div>
 
 <div class="buttons">
 <button class="special" onclick="clearDisplay()">AC</button>
@@ -158,7 +163,16 @@ function calculate() {
 
         if (!Number.isFinite(result)) throw new Error();
 
-        expression = String(Number(result.toPrecision(12)));
+        let oldExpression = expression;
+expression = String(Number(result.toPrecision(12)));
+
+let history = JSON.parse(localStorage.getItem("history")) || [];
+
+history.unshift(oldExpression + " = " + expression);
+
+localStorage.setItem("history", JSON.stringify(history));
+
+showHistory();
         finished = true;
 
     } catch {
@@ -168,6 +182,24 @@ function calculate() {
 
     update();
 }
+function showHistory() {
+    let history = JSON.parse(localStorage.getItem("history")) || [];
+
+    document.getElementById("history").innerHTML = "";
+
+    history.forEach(item => {
+        let li = document.createElement("li");
+        li.textContent = item;
+        document.getElementById("history").appendChild(li);
+    });
+}
+
+function clearHistory() {
+    localStorage.removeItem("history");
+    showHistory();
+}
+
+showHistory();
 </script>
 
 </body>
